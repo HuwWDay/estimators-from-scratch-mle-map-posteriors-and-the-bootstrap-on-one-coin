@@ -497,3 +497,20 @@ def metropolis(log_target, x0, n_samples, step, rng):
     acceptance_rate = float(accepted / n_samples) if n_samples > 0 else 0.0
     return samples, acceptance_rate
 
+# Step 23 - density_tv
+import numpy as np
+
+
+def density_tv(log_q, N1, N0, a, b, n_points=2000):
+    dx = 1.0 / n_points
+    theta = (np.arange(n_points, dtype=float) + 0.5) * dx
+
+    p = np.exp(beta_logpdf(theta, a + N1, b + N0))
+    q = np.exp(np.asarray(log_q(theta), dtype=float))
+
+    int_diff = float(np.sum(np.abs(p - q)) * dx)
+    int_q = float(np.sum(q) * dx)
+    leaked = max(0.0, 1.0 - int_q)
+
+    return float(0.5 * (int_diff + leaked))
+
