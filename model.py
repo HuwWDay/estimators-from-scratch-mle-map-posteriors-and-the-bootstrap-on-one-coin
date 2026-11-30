@@ -514,3 +514,24 @@ def density_tv(log_q, N1, N0, a, b, n_points=2000):
 
     return float(0.5 * (int_diff + leaked))
 
+# Step 24 - sample_tv
+import numpy as np
+
+
+def sample_tv(samples, N1, N0, a, b, bins=50):
+    samples = np.asarray(samples, dtype=float)
+    n = samples.size
+    if n == 0:
+        raise ValueError("samples must be non-empty.")
+
+    edges = np.linspace(0.0, 1.0, bins + 1)
+    counts, _ = np.histogram(samples, bins=edges)
+    fractions = counts / n
+
+    cdfs = np.array([beta_cdf(edge, a + N1, b + N0) for edge in edges], dtype=float)
+    exact_masses = np.diff(cdfs)
+
+    leaked = float(1.0 - np.sum(fractions))
+    tv = 0.5 * (float(np.sum(np.abs(fractions - exact_masses))) + max(0.0, leaked))
+    return float(tv)
+
