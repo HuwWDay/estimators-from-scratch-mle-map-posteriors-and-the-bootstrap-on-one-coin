@@ -467,3 +467,33 @@ def laplace_logit(N1, N0, a, b):
 
     return float(alpha_mode), float(sd), float(log_Z)
 
+# Step 22 - metropolis
+import math
+import numpy as np
+
+
+def metropolis(log_target, x0, n_samples, step, rng):
+    x = float(x0)
+    log_px = float(log_target(x))
+    if not math.isfinite(log_px):
+        raise ValueError("Initial state x0 must have a finite log_target value.")
+
+    samples = np.empty(n_samples, dtype=float)
+    accepted = 0
+
+    for i in range(n_samples):
+        prop = float(x + step * rng.standard_normal())
+        u = float(rng.random())
+
+        log_p_prop = float(log_target(prop))
+        log_alpha = min(0.0, log_p_prop - log_px)
+        if u < math.exp(log_alpha):
+            x = prop
+            log_px = log_p_prop
+            accepted += 1
+
+        samples[i] = x
+
+    acceptance_rate = float(accepted / n_samples) if n_samples > 0 else 0.0
+    return samples, acceptance_rate
+
