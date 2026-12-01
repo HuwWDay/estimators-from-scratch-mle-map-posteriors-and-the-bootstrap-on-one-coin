@@ -612,3 +612,15 @@ def interval_coverage(interval_fn, theta, N):
     values, pmf = sampling_distribution(covers, theta, N)
     return float(np.sum(values * pmf))
 
+# Step 29 - bias_variance
+import numpy as np
+
+
+def bias_variance(estimator, theta, N):
+    values, pmf = sampling_distribution(estimator, theta, N)
+    mean = float(np.sum(values * pmf))
+    bias = mean - float(theta)
+    variance = float(np.sum(((values - mean) ** 2) * pmf))
+    mse = variance + bias ** 2
+    return float(bias), float(variance), float(mse)
+
