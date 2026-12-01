@@ -585,3 +585,16 @@ def sampling_distribution(estimator, theta, N):
 
     return values, pmf
 
+# Step 27 - wald_interval
+import math
+
+
+def wald_interval(N1, N0, z=1.96):
+    N = N1 + N0
+    if N <= 0:
+        raise ValueError("Total number of trials N must be positive.")
+
+    theta_hat = N1 / N
+    se = math.sqrt(theta_hat * (1.0 - theta_hat) / N)
+    return float(theta_hat - z * se), float(theta_hat + z * se)
+
