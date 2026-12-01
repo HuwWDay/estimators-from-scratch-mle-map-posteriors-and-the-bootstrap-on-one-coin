@@ -548,3 +548,40 @@ def bootstrap_mle(y, B, rng):
     idx = rng.integers(0, N, size=(B, N))
     return np.mean(y[idx], axis=1)
 
+# Step 26 - sampling_distribution
+import math
+import numpy as np
+
+
+def sampling_distribution(estimator, theta, N):
+    theta = float(theta)
+    values = np.array([estimator(k, N - k) for k in range(N + 1)], dtype=float)
+
+    if theta == 0.0:
+        pmf = np.zeros(N + 1, dtype=float)
+        pmf[0] = 1.0
+    elif theta == 1.0:
+        pmf = np.zeros(N + 1, dtype=float)
+        pmf[N] = 1.0
+    elif N <= 1000:
+        pmf = np.array(
+            [math.comb(N, k) * (theta ** k) * ((1.0 - theta) ** (N - k)) for k in range(N + 1)],
+            dtype=float,
+        )
+    else:
+        log_theta = math.log(theta)
+        log_1m_theta = math.log1p(-theta)
+        log_n_fact = math.lgamma(N + 1)
+        log_pmf = np.array(
+            [
+                (log_n_fact - math.lgamma(k + 1) - math.lgamma(N - k + 1))
+                + k * log_theta
+                + (N - k) * log_1m_theta
+                for k in range(N + 1)
+            ],
+            dtype=float,
+        )
+        pmf = np.exp(log_pmf)
+
+    return values, pmf
+
