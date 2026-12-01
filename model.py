@@ -598,3 +598,17 @@ def wald_interval(N1, N0, z=1.96):
     se = math.sqrt(theta_hat * (1.0 - theta_hat) / N)
     return float(theta_hat - z * se), float(theta_hat + z * se)
 
+# Step 28 - interval_coverage
+import numpy as np
+
+
+def interval_coverage(interval_fn, theta, N):
+    theta = float(theta)
+
+    def covers(N1, N0):
+        lo, hi = interval_fn(N1, N0)
+        return 1.0 if lo <= theta <= hi else 0.0
+
+    values, pmf = sampling_distribution(covers, theta, N)
+    return float(np.sum(values * pmf))
+
