@@ -535,3 +535,16 @@ def sample_tv(samples, N1, N0, a, b, bins=50):
     tv = 0.5 * (float(np.sum(np.abs(fractions - exact_masses))) + max(0.0, leaked))
     return float(tv)
 
+# Step 25 - bootstrap_mle
+import numpy as np
+
+
+def bootstrap_mle(y, B, rng):
+    y = np.asarray(y)
+    N = y.size
+    if N == 0:
+        raise ValueError("y must be non-empty.")
+
+    idx = rng.integers(0, N, size=(B, N))
+    return np.mean(y[idx], axis=1)
+
